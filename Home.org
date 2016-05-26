@@ -1,1 +1,12 @@
-Hello =test=
+#+TITLE: Documentation
+* Getting Started
+To get started as...
+** User
+1. If you haven't already, go to the [[https://github.com/Triagle/asm-education-interpreter/releases][releases]] page and download the
+   corresponding binary to your system.
+2. See the /User Documentation/ page for information about how to get started as
+   a user
+** Developer
+1. Clone a copy of the ASM Interpreter repo
+2. Refer to the /Developer Documentation/ wiki page for more information on
+   getting started as a Developer
