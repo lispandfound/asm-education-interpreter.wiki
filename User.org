@@ -1,0 +1,101 @@
+#+TITLE: User Documentation
+* How To
+The interpreter works on a couple of principals, which you'll need to get your
+head around before starting.
+** Registers and how they work
+The main concept of the language is this notion of registers. Registers are
+unique names for values that can be inspected, edited and moved within the
+interpreter using /opcodes/ (more on those later). A register quite literally
+contains an integer value between 1 and 255, and little else of concern to you.
+You'll find registers in two places
+
+- Current active registers (referred to as the register table) :: Two registers
+     occupy this space, register 1 and register 2. They are super easily
+     accessible in the interpreter with the strings "0000" (register 1) and
+     "0001" (register 2) corresponding to the binary numbers 0 and 1
+     respectively. These registers are the ones you'll use for adding,
+     subtracting, specifying ranges to print, etc...
+- Stored, but not active registers (referred to as the memory table) :: Up to 15
+     registers can be stored in here, and aren't as easily accessible in the
+     interpreter. In order to get at these you need to load, save or copy to the
+     memory table. The advantage of these is that you can hold more state than
+     the register table allows (Having up to 15 slots of course) and you can
+     print strings (literally lists of numbers corresponding to ascii
+     characters) from here as well.
+** Syntax
+When you first run the executable you'll be presented with this prompt:
+#+BEGIN_EXAMPLE
+>
+#+END_EXAMPLE
+It can looking daunting, but never fear! It's simply asking you to input some
+code. What does this code look like you ask? The basic concept is actually
+pretty simple. All lines in this program following a basic structure
+#+BEGIN_EXAMPLE
+INSTRUCTION ARG1 ARG2 ARG3
+#+END_EXAMPLE
+What does this mean, well when you type code into the interpreter it's going to
+look something like this
+#+BEGIN_EXAMPLE
+> INSTRUCTION ARG1 ARG2 ARG3
+-> RETURN VALUE
+#+END_EXAMPLE
+(oh yeah =->= is for return values!)
+The next logical question is what format does the =INSTRUCTION=, =ARG1..3= sections
+look like? Well the input for this language is entirely in binary. All of it.
+Every argument, every instruction is written in a binary code. For example let's
+take the =SET= instruction =1000= (for now you don't need to worry about it's binary
+equivalent). Lets say you wanted to set the value of register 2 to 2. To do that
+you need to tell the interpreter what command you want, followed by the
+register, and finally the value to set it to. All this must be represented in
+binary. Here is how you would achieve that
+#+BEGIN_EXAMPLE
+1000 0001 0000 0010
+#+END_EXAMPLE
+That looks like magic still. If this isn't obvious (and it shouldn't be), then
+we'll go through this command section by section. =1000= is the =SET= command as
+specified before, no real surprises there. If you look at the opcode table for =SET=
+you'll see that it takes two arguments (one register, and a value) that should
+be passed into it. =0001= is that first argument (relating to the register), it's
+specified in binary and means that the interpreter should *refer* to the register
+2 when using =SET=. Those last two sections refer to the *literal binary value of 2*
+, in that =0000 0010= translates to simply "2". Putting this together in an
+english-like format we get something that translates from =1000 0001 0000 0010=,
+to a much more pleasant
+#+BEGIN_QUOTE
+using the opcode =SET=, and *referring* to register =0001=
+(register 2), set it's value to =0000 0010= (2)
+#+END_QUOTE
+When you run this line in the interpreter, you'll see a nice output
+#+BEGIN_QUOTE
+-> 2
+#+END_QUOTE
+This case telling us the binary value of the number we just set the register to.
+That's quite literally it. Okay maybe one more thing. The special thing about
+the =SET= opcode is it treats the last two sections as one value. No other opcode
+does this, it is exclusively a =SET= thing. All other opcodes treat those last two
+sections as separate values.
+* Documentation
+** Table of Op Codes
+Below is a table of opcodes that show all the possible opcodes available to the
+interpreter. Please not that even if the arguments are three long (like the
+example line) *you must provide three sections*. If that is the case, then make
+the last section a blank one (entirely filled with zeros). For instance to call
+the add function on register 1 and 2 you'd use the following
+#+BEGIN_EXAMPLE
+0000 0000 0001 0000 <--- notice the last section is just a bunch of zeros
+#+END_EXAMPLE
+
+| Code  | Arguments    | Binary | Explanation                                                          |
+|-------+--------------+--------+----------------------------------------------------------------------|
+| ADD   | REG1, REG2   |   0000 | Add the contents of REG2 to REG1, storing the result in REG1         |
+| MUL   | REG1, REG2   |   0001 | Multiply the contents of REG2 and REG1, storing the result in REG1   |
+| DIV   | REG1, REG2   |   0010 | Divide REG1 by REG2, and store the result in REG1                    |
+| SUB   | REG1, REG2   |   0011 | Subtract REG2 from REG1, storing the result in REG1                  |
+| LD    | REG1, MEMLOC |   0100 | Load Memloc (fake location in memory) into REG1                      |
+| SAV   | REG1, MEMLOC |   0101 | Copy REG1 to MEMLOC                                                  |
+| P     | REG1         |   0110 | Print the contents of REG1                                           |
+| STO   | REG1, MEMLOC |   0111 | Store (destructively) REG1 in MEMLOC                                 |
+| SET   | REG1, VAL    |   1000 | Set the Value of REG1 to VAL                                         |
+| P_STR | REG1, REG2   |   1001 | Print the string value (interpreting each register value as an ascii |
+|       |              |        | character, of the registers in the memory table between range of the |
+|       |              |        | value of REG1 and REG2.                                              |
